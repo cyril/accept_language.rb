@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    accept_language (2.2.0)
+    accept_language (3.0.0)
 
 GEM
   remote: https://rubygems.org/
@@ -10,16 +10,15 @@ GEM
       public_suffix (>= 2.0.2, < 8.0)
     ast (2.4.3)
     bigdecimal (4.0.1)
-    defi (3.0.1)
+    defi (4.0.1)
     docile (1.4.1)
-    expresenter (1.5.1)
     json (2.19.2)
     json-schema (6.2.0)
       addressable (~> 2.8)
       bigdecimal (>= 3.1, < 5)
     language_server-protocol (3.17.0.5)
     lint_roller (1.1.0)
-    matchi (4.0.0)
+    matchi (6.0.0)
     mcp (0.8.0)
       json-schema (>= 4.1)
     parallel (1.27.0)
@@ -30,10 +29,10 @@ GEM
     public_suffix (7.0.5)
     r_spec (1.0.7)
       r_spec-clone
-    r_spec-clone (1.7.2)
-      expresenter (~> 1.5.0)
-      matchi (~> 4.0.0)
-      test_tube (~> 4.0.0)
+    r_spec-clone (2.0.0)
+      defi (~> 4.0)
+      matchi (~> 6.0)
+      spectus (~> 6.0)
     racc (1.8.1)
     rainbow (3.1.1)
     rake (13.3.1)
@@ -74,8 +73,8 @@ GEM
       simplecov_json_formatter (~> 0.1)
     simplecov-html (0.13.2)
     simplecov_json_formatter (0.1.4)
-    test_tube (4.0.1)
-      defi (~> 3.0.1)
+    spectus (6.0.1)
+      defi (~> 4.0)
     unicode-display_width (3.2.0)
       unicode-emoji (~> 4.1)
     unicode-emoji (4.2.0)
@@ -83,6 +82,7 @@ GEM
 
 PLATFORMS
   arm64-darwin-24
+  arm64-darwin-25
   x86_64-linux
 
 DEPENDENCIES

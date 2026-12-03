@@ -5,7 +5,7 @@ AllCops:
     - doc/**/*
 
   NewCops: enable
-  TargetRubyVersion: 3.2
+  TargetRubyVersion: 3.3
 
 inherit_mode:
   merge:
@@ -23,14 +23,8 @@ Layout/LineLength:
 Metrics/MethodLength:
   Max: 12
 
-Performance/RedundantMatch:
-  Enabled: false
-
 # Check with yard instead.
 Style/Documentation:
-  Enabled: false
-
-Style/RedundantInterpolation:
   Enabled: false
 
 Layout/HashAlignment:

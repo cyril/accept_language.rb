@@ -1,0 +1,312 @@
+# Test vectors shared by every implementation of accept_language.
+# Format and semantics: see SPECIFICATION.md (Section 7).
+#
+# field <TAB> available tags (space-separated) <TAB> expected tag, or - for none
+# In the field column, \t stands for a horizontal tab.
+
+# RFC 9110 Section 12.5.4 example
+da, en-gb;q=0.8, en;q=0.7	da en en-GB	da
+da, en-gb;q=0.8, en;q=0.7	en en-GB	en-GB
+da, en-gb;q=0.8, en;q=0.7	en fr	en
+da, en-gb;q=0.8, en;q=0.7	en-GB	en-GB
+da, en-gb;q=0.8, en;q=0.7	en	en
+da, en-gb;q=0.8, en;q=0.7	fr de	-
+
+# Quality values order the result
+fr;q=0.7, en;q=0.8, de;q=0.9	fr en de	de
+en;q=0.85, fr;q=0.849	fr en	en
+en;q=0.999, fr	en fr	fr
+en;q=0.001, fr;q=0	fr en	en
+en;q=1.000, fr;q=0.999	fr en	en
+
+# Quality values: every valid spelling of a positive weight
+en;q=1	en	en
+en;q=1.	en	en
+en;q=1.0	en	en
+en;q=1.00	en	en
+en;q=1.000	en	en
+en;q=0.5	en	en
+en;q=0.50	en	en
+en;q=0.500	en	en
+en;q=0.001	en	en
+en;q=0.123	en	en
+en;q=0.1, fr;q=0.10, de;q=0.100	de fr en	en
+en;q=0.5, fr;q=1.	en fr	fr
+
+# Quality values: every valid spelling of zero excludes (the wildcard would otherwise match)
+*;q=0.5, en;q=0	en	-
+*;q=0.5, en;q=0.	en	-
+*;q=0.5, en;q=0.0	en	-
+*;q=0.5, en;q=0.00	en	-
+*;q=0.5, en;q=0.000	en	-
+
+# Quality values: an invalid weight invalidates its whole element
+en;q=1.001	en	-
+en;q=1.5	en	-
+en;q=2	en	-
+en;q=10	en	-
+en;q=0.1234	en	-
+en;q=1.0000	en	-
+en;q=-0.5	en	-
+en;q=+1	en	-
+en;q=.5	en	-
+en;q=01	en	-
+en;q=00.5	en	-
+en;q=0.5x	en	-
+en;q=1e0	en	-
+en;q=0x1	en	-
+en;q=	en	-
+en;q	en	-
+en;	en	-
+en;q=0.5;	en	-
+en;q=0.5;q=0.9	en	-
+en;q=0.9;q=0.5	en	-
+en;;q=0.5	en	-
+en;level=1	en	-
+en;level=1;q=0.5	en	-
+en;q=0.5;level=1	en	-
+en;q="0.5"	en	-
+en;q=0;5	en	-
+en;q=, fr;q=0.5	en fr	fr
+en;q=0.9;q=0.1, fr;q=0.5	en fr	fr
+en;q=2, fr;q=0.1	en fr	fr
+
+# Whitespace: optional around the range, the semicolon and the element
+ en	en	en
+en 	en	en
+ en 	en	en
+\ten\t	en	en
+en ;q=0.5	en	en
+en; q=0.5	en	en
+en ; q=0.5	en	en
+en \t; \tq=0.5\t	en	en
+  \t en;q=0.5 \t 	en	en
+fr;q=0.5,\ten	fr en	en
+fr;q=0.5 , en	fr en	en
+fr;q=0.5 ,en\t;q=0.4	en fr	fr
+
+# Whitespace: not allowed anywhere else
+e n	en	-
+en;q= 0.5	en	-
+en;q =0.5	en	-
+en; q = 0.5	en	-
+en;q=0 .5	en	-
+en;q=0. 5	en	-
+en fr	en	-
+en -US	en-US en	-
+en- US	en-US en	-
+en - US	en-US en	-
+e n-US	en-US en	-
+
+# List syntax: empty elements are ignored
+	en	-
+ 	en	-
+,	en	-
+, ,	en	-
+\t	en	-
+en,	en	en
+,en	en	en
+,,en,,	en	en
+, ,en	en	en
+ , en , 	en	en
+
+# Case: matching ignores case, the result keeps the case of the available tag
+EN-US	en-us	en-us
+EN-US	en-US	en-US
+en-us	EN-US	EN-US
+eN-uS;Q=0.5	En-Us	En-Us
+EN;Q=0, *	en fr	fr
+
+# Language ranges: valid syntax
+a	a	a
+abcdefgh	abcdefgh	abcdefgh
+en-a	en-a	en-a
+en-abcdefgh	en-abcdefgh	en-abcdefgh
+zh-Hant-TW	zh-Hant-TW	zh-Hant-TW
+de-CH-1996	de-CH-1996	de-CH-1996
+es-419	es-419	es-419
+sl-rozaj-biske	sl-rozaj-biske	sl-rozaj-biske
+x-private	x-private	x-private
+en-1-2-3	en-1-2-3	en-1-2-3
+
+# Language ranges: invalid syntax invalidates the element
+abcdefghi	abcdefghi	-
+en-abcdefghi	en-abcdefghi en	-
+123	123	-
+e1	e1	-
+1en	1en en	-
+en--us	en--us en en-us	-
+-en	-en en	-
+en-	en- en	-
+en_US	en_US en	-
+en.US	en.US en	-
+en/US	en/US en	-
+en*	en* en	-
+**	en	-
+*-en	en	-
+en-*	en en-US	-
+.*	en	-
+(en)	en	-
+[en]	en	-
+en|fr	en fr	-
+"en"	en	-
+'en'	en	-
+en=1	en	-
+
+# Language ranges: non-ASCII characters invalidate the element (U+00E9, U+212A KELVIN SIGN, U+017F LONG S)
+én	en én	-
+K	k	-
+Kn	kn	-
+en-ſ	en-s en	-
+en, 123, fr;q=0.5	fr	fr
+é, en;q=0.5	en	en
+
+# Basic Filtering: a range matches a tag it equals or prefixes at a hyphen
+zh	zh	zh
+zh	zh-TW	zh-TW
+zh	zh-Hans-CN	zh-Hans-CN
+zh	zhx	-
+zh	zhx-Hans	-
+zh-TW	zh	-
+zh-TW	zh-HK	-
+zh-TW	ug-CN	-
+zh-TW	zh-TW	zh-TW
+en	english	-
+en	eng	-
+en	en-Latn-US	en-Latn-US
+en-US	en-GB	-
+en-u	en-US	-
+en-US	en-USA	-
+de-de	de-DE-1996	de-DE-1996
+de-de	de-Deva	-
+de-de	de-Latn-DE	-
+de-1996	de-CH-1996	-
+de-1996	de-1996	de-1996
+
+# Longest match: the longest matching range decides the quality of a tag
+en-US, en;q=0	en-GB en-US	en-US
+en-US, en;q=0	en-GB en	-
+en-US;q=0, en	en-US en-GB en	en-GB
+en-US;q=0, en	en-US	-
+en;q=0.9, en-US;q=0.5	en-US en-GB	en-GB
+en;q=0.9, en-US;q=0.5	en-US	en-US
+en;q=0.5, en-US;q=0.9	en-GB en-US	en-US
+zh;q=0.9, zh-Hant;q=0.2, zh-Hant-TW	zh-Hant-HK zh-Hans-CN zh-Hant-TW	zh-Hant-TW
+zh;q=0.9, zh-Hant;q=0.2, zh-Hant-TW	zh-Hant-HK zh-Hans-CN	zh-Hans-CN
+zh;q=0.9, zh-Hant;q=0.2, zh-Hant-TW	zh-Hant-HK	zh-Hant-HK
+zh-Hant;q=0.2, zh;q=0.9	zh-Hant-TW zh-Hans-CN	zh-Hans-CN
+*, en;q=0, en-GB	en-GB	en-GB
+*, en;q=0, en-GB	en-US	-
+en-US,en;q=0.9,fr;q=0.8,fr-FR;q=0.7	fr-FR fr-CA	fr-CA
+
+# Wildcard: matches every tag, as the shortest range
+*	fr en	fr
+*;q=0	en	-
+*;q=0.001	en	en
+de, *;q=0.5	ja	ja
+de, *;q=0.5	ja de	de
+de, *;q=0.5	ja de-CH	de-CH
+*, en;q=0.1	en fr	fr
+*, en;q=0.1	en-GB fr	fr
+*, en;q=0.1	en	en
+*;q=0.1, en	fr en	en
+fr, fr-CH;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5	fr	fr
+fr, fr-CH;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5	ja	ja
+fr, fr-CH;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5	ja fr	fr
+fr, fr-CH;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5	ja de	de
+zh, *;q=0.5	zhx-Hans zh-TW	zh-TW
+zh;q=0.5, *	zh-TW zhx-Hans	zhx-Hans
+
+# Exclusions: a quality of 0 makes a tag unacceptable
+*, en;q=0	fr	fr
+*, en;q=0	en	-
+*, en;q=0	en-US en-GB	-
+*, en;q=0	en fr de	fr
+de-LU, *;q=0.5, en;q=0	en ru de-LU	de-LU
+de-LU, *;q=0.5, en;q=0	en ru	ru
+de-LU, *;q=0.5, en;q=0	en	-
+zh;q=0, *	zh-TW	-
+zh;q=0, *	zhx-Hans	zhx-Hans
+*;q=0, en, fr;q=0.5	de	-
+*;q=0, en, fr;q=0.5	fr en-US	en-US
+*;q=0, en, fr;q=0.5	fr	fr
+*;q=0, en;q=0, fr	en fr de	fr
+*;q=0, en;q=0, fr	en de	-
+en;q=0	en	-
+en;q=0, fr;q=0	en fr	-
+
+# Ties: the range declared first wins
+en;q=0.8, fr;q=0.8	fr en	en
+fr;q=0.8, en;q=0.8	en fr	fr
+en;q=0.8, fr;q=0.8, de;q=0.8	de fr en	en
+en, fr, de	de fr	fr
+da, en;q=0.8, fr;q=0.8, de;q=0.5	de fr en	en
+de, en, fr	fr	fr
+
+# Ties: a tag ranks at the earliest matching range that carries its quality
+en, fr	en-US fr	en-US
+en, fr, en-US	en-US fr	en-US
+en, fr, en-US	fr en-US	en-US
+fr, en, en-US	en-US fr	fr
+en;q=0.9, fr, en-US	en-US fr	fr
+*, fr	fr de	de
+fr, *	de fr	fr
+
+# Ties: the order of the available tags decides last
+en	en-GB en-US	en-GB
+en	en-US en-GB	en-US
+en, en-US	en-US en-GB	en-US
+en, en-US	en-GB en-US	en-GB
+en	en-US EN-us	en-US
+*	de fr	de
+de-1996, de;q=0.9	de-CH-1996 de-CH	de-CH-1996
+de-1996, de;q=0.9	de-CH de-CH-1996	de-CH
+de-1996, de;q=0.9	de-AT de-CH	de-AT
+de-1996, de;q=0.9	de-CH de-1996	de-1996
+
+# Duplicate ranges: an exclusion wins, otherwise the highest quality, at its earliest position
+en;q=0, fr, en	en fr	fr
+en, fr, en;q=0	en fr	fr
+en;q=0.5, fr;q=0.8, en;q=0.9	en fr	en
+en;q=0.9, fr;q=0.9, en;q=0.5	fr en	en
+fr, en;q=0.5, en	en fr	fr
+en, fr, EN	fr en	en
+en;q=0.5, en;q=0	en	-
+en-US, EN-us;q=0, en	en-US en-GB	en-GB
+*, *;q=0	fr	-
+*;q=0, *	fr	-
+*;q=0, *, en	fr en	en
+*;q=0.5, *;q=0.9, en;q=0.7	fr en	fr
+
+# Script, region and variant subtags
+zh-Hant, zh-Hans;q=0.9, zh;q=0.8	zh-Hant-TW zh-Hans-CN	zh-Hant-TW
+zh-Hant, zh-Hans;q=0.9, zh;q=0.8	zh-Hans-CN zh	zh-Hans-CN
+zh-Hant, zh-Hans;q=0.9, zh;q=0.8	zh en	zh
+sr-Latn, sr-Cyrl;q=0.5	sr-Cyrl-RS sr-Latn-RS	sr-Latn-RS
+es-419, es;q=0.5	es-ES es-419	es-419
+de-CH-1996, de-CH;q=0.9	de-CH de-CH-1996	de-CH-1996
+
+# Real-world headers
+en-US,en;q=0.9	en-US en-GB en	en-US
+en-US,en;q=0.9	en-GB fr	en-GB
+fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7	en fr fr-FR en-US	fr-FR
+fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7	en en-US	en-US
+fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7	en fr-CA	fr-CA
+fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7	de ja	-
+zh-TW,zh-Hant;q=0.9,zh;q=0.8,en-US;q=0.7,en;q=0.6	zh-TW zh-CN en	zh-TW
+zh-TW,zh-Hant;q=0.9,zh;q=0.8,en-US;q=0.7,en;q=0.6	zh-Hant-HK zh-Hans-CN en	zh-Hant-HK
+zh-TW,zh-Hant;q=0.9,zh;q=0.8,en-US;q=0.7,en;q=0.6	en zh-CN	zh-CN
+de-DE,de;q=0.9,en-US;q=0.8,en;q=0.7,*;q=0.5	ja en	en
+en-US,en;q=0.9,fr;q=0.8,*;q=0.1	ja	ja
+
+# Available tags are not validated: they are compared as they are
+en	pt_BR en-pt_BR	en-pt_BR
+pt	pt_BR	-
+pt-BR	pt_BR	-
+*;q=0.5, en	pt_BR en_US	pt_BR
+en	en- en	en-
+en	-en -	-
+
+# No available tag
+en		-
+*		-
