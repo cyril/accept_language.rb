@@ -12,7 +12,7 @@ GEM
     bigdecimal (4.0.1)
     defi (4.0.1)
     docile (1.4.1)
-    json (2.19.2)
+    json (2.19.9)
     json-schema (6.2.0)
       addressable (~> 2.8)
       bigdecimal (>= 3.1, < 5)
