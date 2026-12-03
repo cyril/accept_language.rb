@@ -4,10 +4,10 @@ require "fileutils"
 require "simplecov"
 
 SimpleCov.start do
-  add_filter "/spec/"
+  skip "/spec/"
   enable_coverage :branch
   # Each context runs in a child process: merge the share of every child.
-  enable_for_subprocesses true
+  merge_subprocesses true
   minimum_coverage line: 100, branch: 100
 end
 
